@@ -35,25 +35,25 @@ async function handleMessage(env, message) {
 
   if (text === "/start") {
     await sendMessage(env, chatId,
-      "Welcome to Umar VIP Signal Bot!\\n\\nCommands:\\n/signals\\n/bigsmall\\n/color\\n/history\\n/stats\\n/help\\n\\nExperimental records only; no guaranteed profits.");
+      "Welcome to Umar VIP Signal Bot!\n\nCommands:\n/signals\n/bigsmall\n/color\n/history\n/stats\n/help\n\nExperimental records only; no guaranteed profits.");
   } else if (text === "/help") {
     await sendMessage(env, chatId,
-      "Commands:\\n/signals - Latest recorded status\\n/bigsmall - Big/Small status\\n/color - Color status\\n/history - Recent records\\n/stats - Statistics\\n\\nThese are records, not guaranteed predictions.");
+      "Commands:\n/signals - Latest recorded status\n/bigsmall - Big/Small status\n/color - Color status\n/history - Recent records\n/stats - Statistics\n\nThese are records, not guaranteed predictions.");
   } else if (text === "/signals") {
     await sendMessage(env, chatId,
-      `Latest recorded status:\\nBig/Small: ${state.last_bigsmall}\\nColor: ${state.last_color}\\nیہ صرف درج شدہ ریکارڈ ہے، پیش گوئی نہیں۔`);
+      `Latest recorded status:\nBig/Small: ${state.last_bigsmall}\nColor: ${state.last_color}\nیہ صرف درج شدہ ریکارڈ ہے، پیش گوئی نہیں۔`);
   } else if (text === "/bigsmall") {
     await sendMessage(env, chatId, `Last recorded Big/Small: ${state.last_bigsmall}`);
   } else if (text === "/color") {
     await sendMessage(env, chatId, `Last recorded color: ${state.last_color}`);
   } else if (text === "/history") {
     const recent = state.history.slice(-10);
-    await sendMessage(env, chatId, recent.length ? recent.join("\\n") : "ابھی کوئی ریکارڈ موجود نہیں۔");
+    await sendMessage(env, chatId, recent.length ? recent.join("\n") : "ابھی کوئی ریکارڈ موجود نہیں۔");
   } else if (text === "/stats") {
     const bigSmallCount = state.history.filter(x => x.startsWith("Big/Small:")).length;
     const colorCount = state.history.filter(x => x.startsWith("Color:")).length;
     await sendMessage(env, chatId,
-      `Total recorded entries: ${state.history.length}\\nBig/Small entries: ${bigSmallCount}\\nColor entries: ${colorCount}\\nیہ ریکارڈ کی گنتی ہے، Win/Loss کی تصدیق نہیں۔`);
+      `Total recorded entries: ${state.history.length}\nBig/Small entries: ${bigSmallCount}\nColor entries: ${colorCount}\nیہ ریکارڈ کی گنتی ہے، Win/Loss کی تصدیق نہیں۔`);
   } else if (text.startsWith("/result")) {
     if (!env.ADMIN_ID) {
       await sendMessage(env, chatId, "Admin setup مکمل نہیں۔ مالک سے ADMIN_ID سیٹ کروائیں۔");
@@ -75,7 +75,7 @@ async function handleMessage(env, message) {
       await saveState(env, state);
       await sendMessage(env, chatId, `Color recorded: ${value}`);
     } else {
-      await sendMessage(env, chatId, "استعمال:\\n/result BIG\\n/result SMALL\\n/result RED\\n/result GREEN\\n/result VIOLET");
+      await sendMessage(env, chatId, "استعمال:\n/result BIG\n/result SMALL\n/result RED\n/result GREEN\n/result VIOLET");
     }
   }
 }
