@@ -1,0 +1,7 @@
+name = "umar-vip-signal-bot"
+main = "worker.js"
+compatibility_date = "2026-12-04"
+
+[[kv_namespaces]]
+binding = "BOT_DATA"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
