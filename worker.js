@@ -5,13 +5,11 @@ const DEFAULT_STATE = {
 };
 
 async function loadState(env) {
-  if (!env.BOT_DATA) return structuredClone(DEFAULT_STATE);
   const saved = await env.BOT_DATA.get("bot_state", "json");
   return saved || structuredClone(DEFAULT_STATE);
 }
 
 async function saveState(env, state) {
-  if (!env.BOT_DATA) throw new Error("KV binding BOT_DATA is missing");
   await env.BOT_DATA.put("bot_state", JSON.stringify(state));
 }
 
@@ -21,10 +19,7 @@ async function sendMessage(env, chatId, text) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ chat_id: chatId, text })
   });
-  if (!response.ok) {
-    const detail = await response.text();
-    console.error("Telegram sendMessage failed:", response.status, detail);
-  }
+  if (!response.ok) console.error("Telegram sendMessage failed:", response.status, await response.text());
 }
 
 function commandText(text) {
@@ -40,13 +35,13 @@ async function handleMessage(env, message) {
 
   if (text === "/start") {
     await sendMessage(env, chatId,
-      "Welcome to Umar VIP Signal Bot!\\n\\nCommands:\\n/signals\\n/bigsmall\\n/color\\n/history\\n/stats\\n/help\\n\\nنتائج کی ضمانت نہیں ہے۔");
+      "Welcome to Umar VIP Signal Bot!\\n\\nCommands:\\n/signals\\n/bigsmall\\n/color\\n/history\\n/stats\\n/help\\n\\nExperimental records only; no guaranteed profits.");
   } else if (text === "/help") {
     await sendMessage(env, chatId,
-      "Commands:\\n/signals - Latest recorded status\\n/bigsmall - Big/Small status\\n/color - Color status\\n/history - Recent records\\n/stats - Statistics\\n\\nنتائج کی ضمانت نہیں ہے۔");
+      "Commands:\\n/signals - Latest recorded status\\n/bigsmall - Big/Small status\\n/color - Color status\\n/history - Recent records\\n/stats - Statistics\\n\\nThese are records, not guaranteed predictions.");
   } else if (text === "/signals") {
     await sendMessage(env, chatId,
-      `Latest recorded status:\\nBig/Small: ${state.last_bigsmall}\\nColor: ${state.last_color}\\nیہ پیش گوئی نہیں، صرف درج شدہ ریکارڈ ہے۔`);
+      `Latest recorded status:\\nBig/Small: ${state.last_bigsmall}\\nColor: ${state.last_color}\\nیہ صرف درج شدہ ریکارڈ ہے، پیش گوئی نہیں۔`);
   } else if (text === "/bigsmall") {
     await sendMessage(env, chatId, `Last recorded Big/Small: ${state.last_bigsmall}`);
   } else if (text === "/color") {
@@ -58,7 +53,7 @@ async function handleMessage(env, message) {
     const bigSmallCount = state.history.filter(x => x.startsWith("Big/Small:")).length;
     const colorCount = state.history.filter(x => x.startsWith("Color:")).length;
     await sendMessage(env, chatId,
-      `Total recorded entries: ${state.history.length}\\nBig/Small entries: ${bigSmallCount}\\nColor entries: ${colorCount}\\nیہ ریکارڈ ہے، تصدیق شدہ Win/Loss ڈیٹا نہیں۔`);
+      `Total recorded entries: ${state.history.length}\\nBig/Small entries: ${bigSmallCount}\\nColor entries: ${colorCount}\\nیہ ریکارڈ کی گنتی ہے، Win/Loss کی تصدیق نہیں۔`);
   } else if (text.startsWith("/result")) {
     if (!env.ADMIN_ID) {
       await sendMessage(env, chatId, "Admin setup مکمل نہیں۔ مالک سے ADMIN_ID سیٹ کروائیں۔");
@@ -87,25 +82,20 @@ async function handleMessage(env, message) {
 
 export default {
   async fetch(request, env) {
-    if (request.method === "GET") {
-      return new Response("Umar VIP Signal Bot is running!", { status: 200 });
-    }
+    if (request.method === "GET") return new Response("Umar VIP Signal Bot is running!", { status: 200 });
+
     const url = new URL(request.url);
     if (url.pathname !== "/webhook" || request.method !== "POST") {
       return new Response("Not found", { status: 404 });
     }
-    if (!env.BOT_TOKEN) {
-      return new Response("BOT_TOKEN secret is missing", { status: 500 });
-    }
-    if (!env.BOT_DATA) {
-      return new Response("KV binding BOT_DATA is missing", { status: 500 });
-    }
+    if (!env.BOT_TOKEN) return new Response("BOT_TOKEN secret is missing", { status: 500 });
+    if (!env.BOT_DATA) return new Response("KV binding BOT_DATA is missing", { status: 500 });
+
     if (env.WEBHOOK_SECRET) {
       const supplied = request.headers.get("X-Telegram-Bot-Api-Secret-Token");
-      if (supplied !== env.WEBHOOK_SECRET) {
-        return new Response("Unauthorized", { status: 401 });
-      }
+      if (supplied !== env.WEBHOOK_SECRET) return new Response("Unauthorized", { status: 401 });
     }
+
     try {
       const update = await request.json();
       if (update.message) await handleMessage(env, update.message);
